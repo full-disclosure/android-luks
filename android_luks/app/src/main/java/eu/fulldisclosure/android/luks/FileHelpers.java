@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 
 public class FileHelpers
 {
@@ -66,6 +67,32 @@ public class FileHelpers
         ivbuf.close();
 
         return iv;
+    }
+
+    // Additional (named) keys live next to the default one: <filesDir>/<baseName>.encrypted and .iv
+    public void writeKey(String baseName, byte[] ciphertext, byte[] iv) throws IOException
+    {
+        FileOutputStream fos = new FileOutputStream(new File(filesDir, baseName + ".encrypted"));
+        fos.write(ciphertext);
+        fos.close();
+        fos = new FileOutputStream(new File(filesDir, baseName + ".iv"));
+        fos.write(iv);
+        fos.close();
+    }
+
+    public byte[] readEncryptedKey(String baseName) throws IOException
+    {
+        return Files.readAllBytes(new File(filesDir, baseName + ".encrypted").toPath());
+    }
+
+    public byte[] readIV(String baseName) throws IOException
+    {
+        return Files.readAllBytes(new File(filesDir, baseName + ".iv").toPath());
+    }
+
+    public boolean hasKey(String baseName)
+    {
+        return new File(filesDir, baseName + ".encrypted").exists();
     }
 
     public boolean hasKey()

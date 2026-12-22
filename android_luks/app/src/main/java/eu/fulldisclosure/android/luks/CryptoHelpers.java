@@ -48,15 +48,16 @@ public class CryptoHelpers
         return cipher;
     }
 
-    public Cipher getDecryptCipher() throws NoSuchPaddingException, NoSuchAlgorithmException, InvalidKeyException, IOException, InvalidAlgorithmParameterException, UnrecoverableKeyException, CertificateException, KeyStoreException, NoSuchProviderException
+    public Cipher getDecryptCipher(String baseName) throws NoSuchPaddingException, NoSuchAlgorithmException, InvalidKeyException, IOException, InvalidAlgorithmParameterException, UnrecoverableKeyException, CertificateException, KeyStoreException, NoSuchProviderException
     {
         Key key = getMyKey();
+        IvParameterSpec iv = new IvParameterSpec(fh.readIV(baseName));
 
         String algorithm = KeyProperties.KEY_ALGORITHM_AES;
         String blockMode = KeyProperties.BLOCK_MODE_CBC;
         String padding = KeyProperties.ENCRYPTION_PADDING_PKCS7;
         Cipher cipher = Cipher.getInstance(algorithm+"/"+blockMode+"/"+padding);
-        cipher.init(Cipher.DECRYPT_MODE, key, new IvParameterSpec(fh.readIV()));
+        cipher.init(Cipher.DECRYPT_MODE, key, iv);
 
         return cipher;
     }
