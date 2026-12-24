@@ -293,21 +293,15 @@ public class MainActivity extends AppCompatActivity implements Runnable
         BiometricPrompt.PromptInfo promptInfo;
 
         BiometricManager biometricManager = BiometricManager.from(this);
-        switch (biometricManager.canAuthenticate(BIOMETRIC_STRONG /*| DEVICE_CREDENTIAL*/))
+        int status = biometricManager.canAuthenticate(BIOMETRIC_STRONG /*| DEVICE_CREDENTIAL*/);
+        if (status != BiometricManager.BIOMETRIC_SUCCESS)
         {
-            case BiometricManager.BIOMETRIC_SUCCESS:
-                Log.d(TAG, "App can authenticate using biometrics.");
-                break;
-            case BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE:
-                Log.d(TAG, "No biometric features available on this device.");
-                break;
-            case BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE:
-                Log.d(TAG, "Biometric features are currently unavailable.");
-                break;
-            case BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED:
-                // Prompts the user to create credentials that your app accepts.
-                Log.d(TAG, "Prompts the user to create credentials that your app accepts");
-                break;
+            Log.d(TAG, "Biometrics unavailable, status: " + status);
+            String msg = (status == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED)
+                    ? "Enroll a fingerprint or face in system settings to use this app"
+                    : "Strong biometrics are not available on this device";
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+            return;
         }
 
         executor = ContextCompat.getMainExecutor(this);
